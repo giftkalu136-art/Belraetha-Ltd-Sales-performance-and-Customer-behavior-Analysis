@@ -1,124 +1,172 @@
 # Belraetha-Ltd-Sales-performance-and-Customer-behavior-Analysis
-You have recently joined Belraetha Ltd. as a Junior Data Analyst. The management team wants to gain a better understanding of the company's sales performance, customer behavior, product profitability, and regional performance using historical order data.
-SQL Analysis Project Title
 
-📋 Project Overview
+## 📋 Project Overview
 
-Provide a concise overview of the project here. Explain the business problem, the goal of the analysis, and the dataset used (e.g., e-commerce transactions, customer churn, financial records).
+This repository contains a sales analysis for **Tech Properties**, a real estate company that sells land and property across Nigeria. The project looks at lead-to-sale conversion in August 2023 after a reported drop in sales, and tries to find the patterns and anomalies behind it.
 
-Objective: Describe the primary goal (e.g., analyze customer purchasing behavior to improve retention).
+* **Objective:** Find the factors that drive conversion rate (CR) and recommend ways to grow sales.
+* **Dataset:** `sales_dataset.xlsx`, covering leads and paid sales from August 1 to August 31, 2023.
+* **Key Focus Areas:** Conversion by week, location, product type, client gender, inspection attendance and salesperson.
 
-Dataset: Mention the database engine (e.g., PostgreSQL, MySQL, Snowflake) and main tables involved.
+**Headline result:** 225 leads produced 100 paid sales, a **44.44% conversion rate**. Conversion is strong but volume is low, so the main challenge looks like lead generation, not closing deals.
 
-Key Focus Areas: Performance metrics, customer segmentation, trend analysis, revenue growth.
+---
 
-🛠️ Tools & Technologies
+## 🛠️ Tools & Technologies
 
-Database: PostgreSQL / MySQL / SQL Server / Snowflake
+* **Analysis:** Microsoft Excel (PivotTables, correlation analysis)
+* **Data Cleaning:** Power Query
+* **Visualization:** Excel dashboard screenshots
+* **Version Control:** Git & GitHub
 
-Data Visualization: Tableau / Power BI / Matplotlib (if applicable)
+---
 
-Version Control: Git & GitHub
+## 🧹 Data Preparation
 
-💡 Key Findings Summary
+* Added the missing **sales status** and **week of month** columns.
+* Removed the client phone number column because it was incorrect and not relevant.
+* Corrected `PH` to `Port Harcourt` in the state column.
 
-Finding 1: Summary of the most significant insight discovered during analysis.
+![Data cleaning 1](images/data_cleaning_1.png)
+![Data cleaning 2](images/data_cleaning_2.png)
 
-Finding 2: Highlight secondary patterns, anomalies, or trends.
+---
 
-Finding 3: Business recommendations based on the findings.
+## 🔍 Analysis & Key Findings
 
-🔍 SQL Analysis & Insights
+### Finding 1: Overall Conversion
 
-1. Analysis Title 1 (e.g., Monthly Revenue Trend)
+Of 225 leads in August, 100 became paid sales, a conversion rate of **44.44%**. This is higher than the real estate industry average. The total sales volume is still low.
 
-Brief description of what this query measures and why it is important for the business.
+![Lead funnel](images/01_lead_funnel.png)
+![Conversion rate](images/01_conversion_rate.png)
 
--- SQL Query Example 1
-SELECT 
-    DATE_TRUNC('month', order_date) AS month,
-    SUM(total_amount) AS total_revenue,
-    COUNT(DISTINCT order_id) AS total_orders
-FROM orders
-WHERE status = 'Completed'
-GROUP BY 1
-ORDER BY 1 ASC;
+---
 
+### Finding 2: Salesperson Performance
 
-Visualization / Output:
+Conversion rates vary widely across the sales team. This points to a need for peer learning and coaching.
 
-Key Insight:
+| Salesperson | Paid Clients | Total Leads | Conversion Rate |
+|---|---|---|---|
+| Ngozi | 15 | 21 | 71.4% |
+| Funmi | 28 | 49 | 57.1% |
+| Chukwudi | 18 | 43 | 41.9% |
+| Chioma | 20 | 48 | 41.7% |
+| Olumide | 14 | 42 | 33.3% |
+| Ahmed | 5 | 22 | 22.7% |
 
-Detail the specific takeaway from this query result.
+---
 
-2. Analysis Title 2 (e.g., Top Customer Retention & LTV)
+### Finding 3: Client Gender
 
-Brief description of what this query measures and why it is important for the business.
+Male clients converted at **72.3%** (73 paid from 101 leads) and female clients at **21.8%** (27 paid from 124 leads). The current sales approach may resonate more with male prospects.
 
--- SQL Query Example 2
-SELECT 
-    c.customer_id,
-    c.customer_name,
-    COUNT(o.order_id) AS total_purchases,
-    SUM(o.total_amount) AS lifetime_value
-FROM customers c
-JOIN orders o ON c.customer_id = o.customer_id
-GROUP BY c.customer_id, c.customer_name
-ORDER BY lifetime_value DESC
-LIMIT 10;
+![Gender conversion](images/03_gender.png)
 
+---
 
-Visualization / Output:
+### Finding 4: Inspections
 
-Key Insight:
+Clients who attended an inspection converted at **54.97%**, compared with **11.11%** for those who did not.
 
-Detail the specific takeaway from this query result.
+| Inspection Status | Total Leads | Paid Sales | Conversion Rate |
+|---|---|---|---|
+| No | 54 | 6 | 11.11% |
+| Yes | 171 | 94 | 54.97% |
 
-3. Analysis Title 3 (e.g., Product Category Performance)
+![Inspection conversion](images/04_inspection.png)
 
-Brief description of what this query measures and why it is important for the business.
+---
 
--- SQL Query Example 3
-SELECT 
-    p.category,
-    COUNT(oi.order_item_id) AS units_sold,
-    SUM(oi.price * oi.quantity) AS category_revenue
-FROM order_items oi
-JOIN products p ON oi.product_id = p.product_id
-GROUP BY p.category
-ORDER BY category_revenue DESC;
+### Finding 5: Location
 
+| State | Paid Clients | Total Leads | Conversion Rate |
+|---|---|---|---|
+| Lagos | 67 | 132 | 50.76% |
+| Port Harcourt | 33 | 93 | 35.48% |
 
-Visualization / Output:
+---
 
-Key Insight:
+### Finding 6: Product Type
 
-Detail the specific takeaway from this query result.
+| Product | Clients | Paid Sales | Conversion Rate |
+|---|---|---|---|
+| Residential | 99 | 64 | 64.65% |
+| Commercial | 104 | 36 | 34.62% |
+| Industrial | 22 | 0 | 0% |
 
-🚀 How to Run the Queries
+Residential has the best product-market fit. Industrial had no conversions.
 
-Clone this repository:
+---
 
-git clone https://github.com/your-username/your-repo-name.git
+### Finding 7: Weekly Trend
 
+Week 1 had the highest conversion rate (51.7%), and later weeks were lower. The report also flags a **0% conversion rate for every salesperson in Week 4**, which needs investigation.
 
-Import the schema and dataset into your SQL environment:
+![Weekly performance](images/07_weekly_performance.png)
 
--- Execute setup script if provided
-\i schema.sql
+---
 
+### Secondary Analysis: Correlation with Conversion Rate
 
-Run the analytical scripts found in the scripts/ or queries/ directory.
+| Factor | Correlation with CR |
+|---|---|
+| Inspection attended | +0.88 |
+| Male clients | +0.89 |
+| Female clients | -0.89 |
+| Residential | +0.77 |
+| Commercial | -0.60 |
+| Industrial | -0.67 |
 
-📂 Repository Structure
+---
 
+## 💡 Recommendations
+
+1. **Confirm the data.** Verify June and July data with the Senior Business Analyst and set sales benchmarks.
+2. **Grow lead volume** through digital marketing, partnerships and referrals.
+3. **Push inspections** with flexible scheduling, pre-inspection materials and virtual tours.
+4. **Tailor the approach for female clients,** and have strong performers share what works.
+5. **Replicate Lagos's practices** in Port Harcourt.
+6. **Focus on residential,** improve commercial, and review whether industrial is viable.
+7. **Coach lower performers** (Ahmed, Olumide) and have top performers (Funmi, Ngozi) mentor the team.
+8. **Investigate the Week 4 anomaly** for operational or data-recording issues.
+
+---
+
+## ⚠️ Limitations
+
+* Only August 2023 data was available, so no true month-over-month comparison is possible.
+* The dataset has no marketing, economic or competitor context.
+* There is no price column, so revenue is assumed to be one unit per paid sale.
+
+---
+
+## 🚀 How to Explore the Analysis
+
+1. Clone this repository:
+   ```bash
+   git clone https://github.com/your-username/your-repo-name.git
+   ```
+
+2. Open `sales_dataset.xlsx` in Excel.
+
+3. Review the Power Query steps and PivotTables, or read the full write-up in `report_for_tech_properties.docx`.
+
+---
+
+## 📂 Repository Structure
+
+```text
 ├── images/
-│   ├── monthly_revenue_trend.png
-│   ├── top_customer_ltv.png
-│   └── product_category_performance.png
-├── queries/
-│   └── analysis.sql
-├── data/
-│   └── sample_dataset.csv
-├── README.md
-└── schema.sql
+│   ├── data_cleaning_1.png
+│   ├── data_cleaning_2.png
+│   ├── 01_lead_funnel.png
+│   ├── 01_conversion_rate.png
+│   ├── 03_gender.png
+│   ├── 04_inspection.png
+│   └── 07_weekly_performance.png
+├── sales_dataset.xlsx
+├── report_for_tech_properties.docx
+└── README.md
+```
