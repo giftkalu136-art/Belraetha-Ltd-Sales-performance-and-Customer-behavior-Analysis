@@ -1,157 +1,247 @@
-# Belraetha-Ltd-Sales-performance-and-Customer-behavior-Analysis
+# Belraetha Ltd: Sales Performance & Customer Behavior Analysis
 
 ## 📋 Project Overview
 
-This repository contains a sales analysis for **Belraetha LTD.**, a real estate company that sells land and property across Nigeria. The project looks at lead-to-sale conversion in August 2023 after a reported drop in sales, and tries to find the patterns and anomalies behind it.
+This repository contains a SQL Server analysis of historical order data for **Belraetha Ltd**. Management wanted a clearer picture of sales performance, customer behavior, product profitability and regional performance, so that growth opportunities and margin problems could be identified.
 
-* **Objective:** Find the factors that drive conversion rate (CR) and recommend ways to grow sales.
-* **Dataset:** `sales_dataset.xlsx`, covering leads and paid sales from August 1 to August 31, 2023.
-* **Key Focus Areas:** Conversion by week, location, product type, client gender, inspection attendance and salesperson.
-
-**Headline result:** 225 leads produced 100 paid sales, a **44.44% conversion rate**. Conversion is strong but volume is low, so the main challenge looks like lead generation, not closing deals.
+* **Objective:** Use SQL to answer key business questions and give data-backed recommendations.
+* **Dataset:** `Orders.csv`, a transactional table with orders, customers, products, sales, profit, shipping and geography (order dates 2014-2017).
+* **Key Focus Areas:** Overall performance, regional sales, category and sub-category profitability, customer segments and high-value orders.
+* **Prepared by:** Oji Gift Kalu Oka, Data Analytics (report dated 4 November 2026).
 
 ---
 
 ## 🛠️ Tools & Technologies
 
-* **Analysis:** Microsoft Excel (PivotTables, correlation analysis)
-* **Data Cleaning:** Power Query
-* **Visualization:** Excel dashboard screenshots
+* **Database Engine:** Microsoft SQL Server
+* **SQL Features Used:** `SELECT`, `FROM`, `WHERE`, `GROUP BY`, `ORDER BY`, `HAVING`, `SUM()`, `AVG()`, `TOP`
+* **Visualization:** Query output screenshots
 * **Version Control:** Git & GitHub
 
 ---
 
 ## 🧹 Data Preparation
 
-* Added the missing **sales status** and **week of month** columns.
-* Removed the client phone number column because it was incorrect and not relevant.
-* Corrected `PH` to `Port Harcourt` in the state column.
-
-![Data cleaning 1](images/data_cleaning_1.png)
-![Data cleaning 2](images/data_cleaning_2.png)
+`Orders.csv` was inspected and imported into SQL Server with appropriate data types for each column. Validation found the columns accurate, complete and unique, so no further cleaning was needed.
 
 ---
 
-## 🔍 Analysis & Key Findings
+## 🔍 SQL Analysis & Key Findings
 
-### Finding 1: Overall Conversion
+### Question 1: Data Overview
 
-Of 225 leads in August, 100 became paid sales, a conversion rate of **44.44%**. This is higher than the real estate industry average. The total sales volume is still low.
+Retrieve the first 10 records to understand the structure of the table.
 
-![Lead funnel](images/01_lead_funnel.png)
-![Conversion rate](images/01_conversion_rate.png)
+```sql
+SELECT TOP 10 *
+FROM orders;
+```
 
----
+#### Visualization & Findings:
 
-### Finding 2: Salesperson Performance
+The table links order logistics, customer profiles, geography and financial metrics, and the query ran with no errors.
 
-Conversion rates vary widely across the sales team. This points to a need for peer learning and coaching.
-
-| Salesperson | Paid Clients | Total Leads | Conversion Rate |
-|---|---|---|---|
-| Ngozi | 15 | 21 | 71.4% |
-| Funmi | 28 | 49 | 57.1% |
-| Chukwudi | 18 | 43 | 41.9% |
-| Chioma | 20 | 48 | 41.7% |
-| Olumide | 14 | 42 | 33.3% |
-| Ahmed | 5 | 22 | 22.7% |
+![Question 01](images/01_question.png)
 
 ---
 
-### Finding 3: Client Gender
+### Question 2: Overall Business Performance
 
-Male clients converted at **72.3%** (73 paid from 101 leads) and female clients at **21.8%** (27 paid from 124 leads). The current sales approach may resonate more with male prospects.
+Calculate total sales and total profit across the whole table.
 
-![Gender conversion](images/03_gender.png)
+```sql
+SELECT SUM(sales) AS total_sales
+FROM orders;
 
----
+SELECT SUM(profit) AS total_profit
+FROM orders;
+```
 
-### Finding 4: Inspections
+#### Visualization & Findings:
 
-Clients who attended an inspection converted at **54.97%**, compared with **11.11%** for those who did not.
-
-| Inspection Status | Total Leads | Paid Sales | Conversion Rate |
-|---|---|---|---|
-| No | 54 | 6 | 11.11% |
-| Yes | 171 | 94 | 54.97% |
-
-![Inspection conversion](images/04_inspection.png)
-
----
-
-### Finding 5: Location
-
-| State | Paid Clients | Total Leads | Conversion Rate |
-|---|---|---|---|
-| Lagos | 67 | 132 | 50.76% |
-| Port Harcourt | 33 | 93 | 35.48% |
-
----
-
-### Finding 6: Product Type
-
-| Product | Clients | Paid Sales | Conversion Rate |
-|---|---|---|---|
-| Residential | 99 | 64 | 64.65% |
-| Commercial | 104 | 36 | 34.62% |
-| Industrial | 22 | 0 | 0% |
-
-Residential has the best product-market fit. Industrial had no conversions.
-
----
-
-### Finding 7: Weekly Trend
-
-Week 1 had the highest conversion rate (51.7%), and later weeks were lower. The report also flags a **0% conversion rate for every salesperson in Week 4**, which needs investigation.
-
-![Weekly performance](images/07_weekly_performance.png)
-
----
-
-### Secondary Analysis: Correlation with Conversion Rate
-
-| Factor | Correlation with CR |
+| Metric | Value |
 |---|---|
-| Inspection attended | +0.88 |
-| Male clients | +0.89 |
-| Female clients | -0.89 |
-| Residential | +0.77 |
-| Commercial | -0.60 |
-| Industrial | -0.67 |
+| Total sales | $2,297,201.07 |
+| Total profit | $286,397.79 |
+
+That is an overall profit margin of about **12.5%**.
+
+![Question 02](images/02_question.png)
+
+---
+
+### Question 3: Regional Performance
+
+Determine which region generates the highest total sales.
+
+```sql
+SELECT TOP 1
+    region,
+    SUM(sales) AS total_sales
+FROM orders
+GROUP BY region
+ORDER BY total_sales DESC;
+```
+
+#### Visualization & Findings:
+
+The screenshot returned **South** with $391,721.90. ⚠️ The query in the screenshot sorts `ORDER BY total_sales` **without `DESC`**, so `TOP 1` returns the *lowest* region, not the highest. The query above adds `DESC`. Re-run it to confirm the top region before using this result.
+
+![Question 03](images/03_question.png)
+
+---
+
+### Question 4: Product Category Performance
+
+Calculate total sales and total profit for each category.
+
+```sql
+SELECT
+    category,
+    SUM(sales)  AS total_sales,
+    SUM(profit) AS total_profit
+FROM orders
+GROUP BY category
+ORDER BY total_sales DESC;
+```
+
+#### Visualization & Findings:
+
+| Category | Total Sales | Total Profit | Margin |
+|---|---|---|---|
+| Technology | $836,154.10 | $145,455.66 | 17.4% |
+| Furniture | $741,999.98 | $18,451.25 | **2.5%** |
+| Office Supplies | $719,046.99 | $122,490.88 | 17.0% |
+
+Furniture is the second-largest category by sales but earns by far the lowest profit.
+
+![Question 04](images/04_question.png)
+
+---
+
+### Question 5: Customer Segment Analysis
+
+Determine the average sales per order for each customer segment.
+
+```sql
+SELECT
+    segment,
+    AVG(sales) AS avg_sales
+FROM orders
+GROUP BY segment
+ORDER BY avg_sales DESC;
+```
+
+#### Visualization & Findings:
+
+| Segment | Average Sales |
+|---|---|
+| Home Office | $240.97 |
+| Corporate | $233.82 |
+| Consumer | $223.73 |
+
+The query averages `sales` over rows, and the table appears to hold one row per order line. The figures are therefore the average per line item, not per whole order.
+
+![Question 05](images/05_question.png)
+
+---
+
+### Question 6: High-Value Orders
+
+Identify all orders with sales greater than $1,000.
+
+```sql
+SELECT *
+FROM orders
+WHERE sales > 1000
+ORDER BY sales DESC;
+```
+
+#### Visualization & Findings:
+
+**468 rows** have sales above $1,000.
+
+![Question 06](images/06_question.png)
+
+---
+
+### Question 7: Product Profitability
+
+Identify the top 5 most profitable product sub-categories.
+
+```sql
+SELECT TOP 5
+    sub_category,
+    SUM(profit) AS total_profit
+FROM orders
+GROUP BY sub_category
+ORDER BY total_profit DESC;
+```
+
+#### Visualization & Findings:
+
+| Rank | Sub-Category | Total Profit |
+|---|---|---|
+| 1 | Copiers | $55,617.90 |
+| 2 | Phones | $44,516.25 |
+| 3 | Accessories | $41,936.78 |
+| 4 | Paper | $34,053.34 |
+| 5 | Binders | $30,221.64 |
+
+The original screenshot had no `TOP 5`, so it returned all 17 sub-categories. The query above adds it.
+
+![Question 07](images/07_question.png)
+
+---
+
+### Question 8: Profitability Threshold
+
+Determine which categories generated more than $10,000 in total profit.
+
+```sql
+SELECT
+    category,
+    SUM(profit) AS total_profit
+FROM orders
+GROUP BY category
+HAVING SUM(profit) > 10000
+ORDER BY total_profit DESC;
+```
+
+#### Visualization & Findings:
+
+All three categories pass the threshold: Technology ($145,455.66), Office Supplies ($122,490.88) and Furniture ($18,451.25).
+
+![Question 08](images/08_question.png)
 
 ---
 
 ## 💡 Recommendations
 
-1. **Confirm the data.** Verify June and July data with the Senior Business Analyst and set sales benchmarks.
-2. **Grow lead volume** through digital marketing, partnerships and referrals.
-3. **Push inspections** with flexible scheduling, pre-inspection materials and virtual tours.
-4. **Tailor the approach for female clients,** and have strong performers share what works.
-5. **Replicate Lagos's practices** in Port Harcourt.
-6. **Focus on residential,** improve commercial, and review whether industrial is viable.
-7. **Coach lower performers** (Ahmed, Olumide) and have top performers (Funmi, Ngozi) mentor the team.
-8. **Investigate the Week 4 anomaly** for operational or data-recording issues.
+### Business actions
+
+1. **Target Home Office buyers.** They have the highest average sales per line, so offer bundles, bulk pricing and dedicated account management.
+2. **Back Technology.** It is the most profitable category, led by Copiers, Phones and Accessories. Focus marketing there and secure priority supplier inventory.
+3. **Fix Furniture margins.** Sales are high but the margin is only about 2.5%. Audit freight and logistics costs, vendor pricing and discount thresholds.
+
+### SQL improvements
+
+1. **Use `TOP 5` (SQL Server) or `LIMIT 5` (PostgreSQL/MySQL)** for top-N queries.
+2. **Keep names consistent.** Column capitalization and aliases varied between queries (e.g. `Category` vs `category`).
+3. **Check sort direction** on any `TOP 1` query (see Question 3).
 
 ---
 
-## ⚠️ Limitations
-
-* Only August 2023 data was available, so no true month-over-month comparison is possible.
-* The dataset has no marketing, economic or competitor context.
-* There is no price column, so revenue is assumed to be one unit per paid sale.
-
----
-
-## 🚀 How to Explore the Analysis
+## 🚀 How to Run the Queries
 
 1. Clone this repository:
    ```bash
    git clone https://github.com/your-username/your-repo-name.git
    ```
 
-2. Open `sales_dataset.xlsx` in Excel.
+2. Import `Orders.csv` into SQL Server as a table named `orders`, with the column types set appropriately.
 
-3. Review the Power Query steps and PivotTables, or read the full write-up in `report_for_tech_properties.docx`.
+3. Open `analysis.sql` in SQL Server Management Studio and run the queries in order.
 
 ---
 
@@ -159,14 +249,15 @@ Week 1 had the highest conversion rate (51.7%), and later weeks were lower. The 
 
 ```text
 ├── images/
-│   ├── data_cleaning_1.png
-│   ├── data_cleaning_2.png
-│   ├── 01_lead_funnel.png
-│   ├── 01_conversion_rate.png
-│   ├── 03_gender.png
-│   ├── 04_inspection.png
-│   └── 07_weekly_performance.png
-├── sales_dataset.xlsx
-├── report_for_tech_properties.docx
+│   ├── 01_question.png
+│   ├── 02_question.png
+│   ├── 03_question.png
+│   ├── 04_question.png
+│   ├── 05_question.png
+│   ├── 06_question.png
+│   ├── 07_question.png
+│   └── 08_question.png
+├── Orders.csv
+├── analysis.sql
 └── README.md
 ```
