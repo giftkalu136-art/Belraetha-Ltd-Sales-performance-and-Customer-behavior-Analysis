@@ -2,7 +2,7 @@
 
 ## 📋 Project Overview
 
-This repository contains a sales analysis for **Tech Properties**, a real estate company that sells land and property across Nigeria. The project looks at lead-to-sale conversion in August 2023 after a reported drop in sales, and tries to find the patterns and anomalies behind it.
+This repository contains a sales analysis for **Belraetha LTD.**, a real estate company that sells land and property across Nigeria. The project looks at lead-to-sale conversion in August 2023 after a reported drop in sales, and tries to find the patterns and anomalies behind it.
 
 * **Objective:** Find the factors that drive conversion rate (CR) and recommend ways to grow sales.
 * **Dataset:** `sales_dataset.xlsx`, covering leads and paid sales from August 1 to August 31, 2023.
